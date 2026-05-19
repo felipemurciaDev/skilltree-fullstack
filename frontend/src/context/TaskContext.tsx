@@ -6,7 +6,7 @@ interface TaskContextType {
   tasks: Task[];
   loading: boolean;
   addTask: (title: string, description: string) => Promise<void>;
-  deleteTask: (id: string) => void;
+  deleteTask: (id: string) => Promise<void>;
   toggleTaskStatus: (id: string) => void;
 }
 
@@ -20,7 +20,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const fetchTasks = async () => {
       try {
         const data = await api.getTasks();
-        // Aseguramos que cada tarea tenga un status al cargar
         const tasksWithStatus = data.map((t: any) => ({
           ...t,
           status: t.status || 'todo'
@@ -38,20 +37,22 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addTask = async (title: string, description: string) => {
     try {
       const newTask = await api.saveTask({ title, description });
-      // Añadimos el nodo con status 'todo' por defecto
       setTasks(prev => [...prev, { ...newTask, status: 'todo' }]);
     } catch (err) {
       console.error("Error al añadir nodo:", err);
     }
   };
 
-  const deleteTask = (id: string) => {
-    // Borrado lógico en el frontend
-    setTasks(prev => prev.filter(task => task.id !== id));
+  const deleteTask = async (id: string) => {
+    try {
+      await api.deleteTaskFromAPI(id);
+      setTasks(prev => prev.filter(task => task.id !== id));
+    } catch (err) {
+      console.error("Error al borrar nodo en el servidor:", err);
+    }
   };
 
   const toggleTaskStatus = (id: string) => {
-    // Cambiamos el estado visualmente
     setTasks(prev => prev.map(task => 
       task.id === id 
         ? { ...task, status: task.status === 'todo' ? 'done' : 'todo' } 

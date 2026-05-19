@@ -1,6 +1,7 @@
 import type { Task, CreateTaskDTO } from '../types';
 
-const API_URL = 'http://localhost:3000/api/tasks';
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const API_URL = `${BASE_URL}/api/tasks`;
 
 export const getTasks = async (): Promise<Task[]> => {
   const response = await fetch(API_URL);
@@ -30,7 +31,8 @@ export const saveTask = async (taskData: CreateTaskDTO): Promise<Task> => {
 };
 
 export const deleteTaskFromAPI = async (id: string): Promise<void> => {
-  await fetch(`${API_URL}/${id}`, {
+  const response = await fetch(`${API_URL}/${id}`, {
     method: 'DELETE',
   });
+  if (!response.ok) throw new Error('Error al eliminar el nodo en el servidor');
 };
